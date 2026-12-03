@@ -9,7 +9,7 @@ import type { MenuComponentRef } from '@expo/ui/community/menu';
 import CustomContextMenu from './ContextMenu';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from './ThemeContext';
-import { radius, spacing, typography } from './theme';
+import { mediaDetailsSection, radius, spacing, typography } from './theme';
 import PosterArtwork from './PosterArtwork';
 
 export interface Episode {
@@ -193,13 +193,13 @@ const SeasonEpisodeList: React.FC<SeasonEpisodeListProps> = ({ videos, onEpisode
 };
 
 const styles = StyleSheet.create({
-  container: { backgroundColor: 'transparent', marginBottom: spacing.md },
-  seasonListContainer: { paddingVertical: spacing.sm, paddingHorizontal: spacing.mdLg, backgroundColor: 'transparent' },
+  container: { backgroundColor: 'transparent', marginTop: mediaDetailsSection.separation },
+  seasonListContainer: { minHeight: mediaDetailsSection.headingHeight, justifyContent: 'center', marginBottom: mediaDetailsSection.headingGap, paddingHorizontal: mediaDetailsSection.inset, backgroundColor: 'transparent' },
   seasonDropdownButton: { minHeight: 40, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: spacing.sm, width: 150, maxWidth: 150, borderRadius: radius.capsule, backgroundColor: 'transparent' },
-  seasonDropdownText: { ...typography.headline },
+  seasonDropdownText: { ...mediaDetailsSection.title },
   seasonDropdownArrow: { ...typography.subhead, fontWeight: '600' },
   episodeScrollView: { width: '100%' },
-  episodeScrollContent: { paddingHorizontal: spacing.mdLg, paddingVertical: spacing.sm, gap: CARD_GAP },
+  episodeScrollContent: { paddingHorizontal: mediaDetailsSection.inset, gap: CARD_GAP },
   episodePressable: { borderRadius: radius.md, overflow: 'hidden' },
   episodeCard: { backgroundColor: 'transparent', padding: 0 },
   thumbnailArtwork: { width: '100%', aspectRatio: THUMBNAIL_ASPECT_RATIO },

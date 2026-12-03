@@ -121,3 +121,11 @@ export const typography = {
     subhead: { fontSize: 15, lineHeight: 20, fontWeight: '400' as const },
     caption: { fontSize: 13, lineHeight: 18, fontWeight: '400' as const },
 } as const;
+
+export const mediaDetailsSection = {
+    inset: spacing.mdLg,
+    separation: spacing.lg,
+    headingGap: spacing.sm + spacing.xs,
+    headingHeight: 44,
+    title: { ...typography.headline, fontSize: 18, lineHeight: 24 },
+} as const;

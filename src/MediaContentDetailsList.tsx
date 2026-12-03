@@ -4,7 +4,7 @@ import { Text, View } from './Themed';
 import { formatDate } from './Date';
 import { FontAwesome } from '@expo/vector-icons';
 import { useTheme } from './ThemeContext';
-import { spacing, typography } from './theme';
+import { mediaDetailsSection, spacing, typography } from './theme';
 
 interface Language { english_name: string; }
 interface MediaContentDetailsListProps {
@@ -93,9 +93,9 @@ const MediaContentDetailsList: React.FC<MediaContentDetailsListProps> = ({
 };
 
 const styles = StyleSheet.create({
-  container: { marginHorizontal: spacing.mdLg, marginVertical: spacing.md },
-  headerContainer: { marginBottom: spacing.md },
-  sectionTitle: { ...typography.headline },
+  container: { marginHorizontal: mediaDetailsSection.inset, marginTop: mediaDetailsSection.separation },
+  headerContainer: { minHeight: mediaDetailsSection.headingHeight, justifyContent: 'center', marginBottom: mediaDetailsSection.headingGap },
+  sectionTitle: { ...mediaDetailsSection.title },
   tableRow: { flexDirection: 'row', minHeight: 44, alignItems: 'center' },
   labelCell: { width: 120, paddingRight: spacing.md, justifyContent: 'center' },
   valueCell: { flex: 1, justifyContent: 'center' },

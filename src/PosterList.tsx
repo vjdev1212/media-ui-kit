@@ -19,7 +19,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from './ThemeContext';
 import { NativeButton } from './NativeUiControls';
 import PosterArtwork from './PosterArtwork';
-import { spacing, typography } from './theme';
+import { mediaDetailsSection, spacing, typography } from './theme';
 import type { ThemeColor } from './theme';
 
 const EXPO_PUBLIC_TMDB_API_KEY = process.env.EXPO_PUBLIC_TMDB_API_KEY;
@@ -246,8 +246,8 @@ const PosterList = ({
   const posterHeight = posterWidth * 1.5;
   const posterCardHeight = posterHeight + (showMetadata ? 58 : 0);
   const listContentStyle = useMemo(
-    () => ({ height: posterCardHeight + 10 }),
-    [posterCardHeight],
+    () => ({ height: posterCardHeight + (compact ? 0 : 10) }),
+    [posterCardHeight, compact],
   );
 
   useEffect(() => {
@@ -375,8 +375,8 @@ const PosterList = ({
   if (loading) {
     return (
       <RNView style={[styles.container, compact && styles.compactContainer]}>
-        <RNView style={styles.header}>
-          <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{title}</Text>
+        <RNView style={[styles.header, compact && styles.compactHeader]}>
+          <Text accessibilityRole="header" style={[styles.title, compact && styles.compactTitle, { color: colors.text }]}>{title}</Text>
         </RNView>
         <RNScrollView
           horizontal
@@ -402,10 +402,10 @@ const PosterList = ({
 
   return (
     <RNView style={[styles.container, compact && styles.compactContainer]}>
-      <RNView style={styles.header}>
+      <RNView style={[styles.header, compact && styles.compactHeader]}>
         <NativeButton variant="text" onPress={handleSeeAllPress} style={styles.sectionTitleButton} accessibilityLabel={`See all ${title}`}>
-          <Text accessibilityRole="header" style={[styles.title, { color: colors.text, flexShrink: 1 }]}>{title}</Text>
-          <Ionicons name="chevron-forward" size={19} color={colors.text} style={[styles.chevronIcon, { opacity: 0.82 }]} />
+          <Text accessibilityRole="header" style={[styles.title, compact && styles.compactTitle, { color: colors.text, flexShrink: 1 }]}>{title}</Text>
+          <Ionicons name="chevron-forward" size={compact ? 18 : 19} color={colors.text} style={[styles.chevronIcon, { opacity: 0.82 }]} />
         </NativeButton>
       </RNView>
       <FlatList
@@ -426,8 +426,10 @@ const PosterList = ({
 
 const styles = StyleSheet.create({
   container: { paddingTop: spacing.sm, marginBottom: spacing.md, marginHorizontal: spacing.md },
-  compactContainer: { paddingTop: spacing.xs, marginBottom: spacing.xs, marginHorizontal: spacing.mdLg },
+  compactContainer: { paddingTop: 0, marginTop: mediaDetailsSection.separation, marginBottom: 0, marginHorizontal: mediaDetailsSection.inset },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm + spacing.xs },
+  compactHeader: { minHeight: mediaDetailsSection.headingHeight, marginBottom: mediaDetailsSection.headingGap },
+  compactTitle: { ...mediaDetailsSection.title, paddingLeft: 0 },
   title: { ...typography.headline, fontSize: 18, lineHeight: 24, paddingLeft: spacing.xs },
   sectionTitleButton: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4, paddingHorizontal: 0, maxWidth: '100%' },
   chevronIcon: { marginLeft: spacing.xs },

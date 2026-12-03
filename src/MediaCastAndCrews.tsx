@@ -2,7 +2,7 @@ import React, { useCallback, useMemo } from "react";
 import { StyleSheet, Image, FlatList, useWindowDimensions } from "react-native";
 import { View, Text } from "./Themed";
 import { useTheme } from './ThemeContext';
-import { spacing as themeSpacing, typography, type ThemeColor } from './theme';
+import { mediaDetailsSection, type ThemeColor } from './theme';
 import { NativeButton } from './NativeUiControls';
 
 const IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w342";
@@ -55,7 +55,7 @@ const CastListItem = React.memo(({
     variant="text"
     accessibilityLabel={`View ${item.name}'s profile`}
     onPress={() => onSelectPerson(item.id)}
-    style={[styles.avatarContainer, { width: avatarSize + 20 }]}
+    style={[styles.avatarContainer, { width: avatarSize }]}
   >
     <View style={styles.avatarContent}>
       <View style={styles.avatarWrapper}>
@@ -93,7 +93,7 @@ const MediaCastAndCrews: React.FC<MediaCastAndCrewsProps> = ({ cast, onPersonPre
 
   const castPerScreen = getCastPerScreen();
   const spacing = 16;
-  const containerMargin = themeSpacing.mdLg;
+  const containerMargin = mediaDetailsSection.inset;
 
   const avatarSize = useMemo(() => {
     const totalSpacing = spacing * (castPerScreen - 1);
@@ -153,11 +153,11 @@ const MediaCastAndCrews: React.FC<MediaCastAndCrewsProps> = ({ cast, onPersonPre
 };
 
 const styles = StyleSheet.create({
-  container: { paddingVertical: themeSpacing.sm },
-  headerContainer: { marginBottom: themeSpacing.md },
-  sectionTitle: { ...typography.headline },
+  container: { marginTop: mediaDetailsSection.separation },
+  headerContainer: { minHeight: mediaDetailsSection.headingHeight, justifyContent: 'center', marginBottom: mediaDetailsSection.headingGap },
+  sectionTitle: { ...mediaDetailsSection.title },
   scrollContent: { flexDirection: 'row' },
-  avatarContainer: { paddingVertical: 8 },
+  avatarContainer: { paddingTop: 0, paddingHorizontal: 0, paddingBottom: 8 },
   avatarContent: { alignItems: 'center' },
   avatarWrapper: { position: 'relative', marginBottom: 12 },
   avatar: {},
