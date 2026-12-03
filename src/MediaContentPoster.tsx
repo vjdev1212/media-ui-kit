@@ -1,3 +1,4 @@
+import PosterEffects from './poster-effects';
 import React, { useState, useRef, useCallback } from 'react';
 import { StyleSheet, Animated, ActivityIndicator, type LayoutChangeEvent } from 'react-native';
 import Reanimated, {
@@ -8,18 +9,21 @@ import Reanimated, {
   useSharedValue,
   type SharedValue,
 } from 'react-native-reanimated';
-import { View } from './Themed';
 import { useTheme } from './ThemeContext';
 import { radius } from './theme';
-import PosterVignette from './PosterVignette';
 
 interface MediaContentPosterProps {
   background: string;
+  children?: React.ReactNode;
   isPortrait: boolean;
   scrollY?: SharedValue<number>;
 }
 
-const MediaContentPoster: React.FC<MediaContentPosterProps> = ({ background, isPortrait, scrollY }) => {
+const MediaContentPoster: React.FC<MediaContentPosterProps> = (props) => (
+  <MediaContentPosterImage key={props.background} {...props} />
+);
+
+const MediaContentPosterImage: React.FC<MediaContentPosterProps> = ({ background, isPortrait, scrollY, children }) => {
   const { colors } = useTheme();
   const [isLoading, setIsLoading] = useState(true);
   const [posterHeight, setPosterHeight] = useState(0);
@@ -67,12 +71,18 @@ const MediaContentPoster: React.FC<MediaContentPosterProps> = ({ background, isP
           <Animated.Image
             resizeMode={isPortrait ? 'cover' : 'contain'}
             resizeMethod="resize"
+            fadeDuration={0}
             source={{ uri: background }}
             style={[styles.poster, { opacity: fadeAnim, borderRadius: isPortrait ? 0 : radius.md }]}
             onLoad={startAnimations}
           />
         </Reanimated.View>
-        <PosterVignette />
+        {!isLoading && (
+          <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, { opacity: fadeAnim }]}>
+            <PosterEffects />
+            {children}
+          </Animated.View>
+        )}
       </Animated.View>
     </Reanimated.View>
   );

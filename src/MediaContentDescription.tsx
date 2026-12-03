@@ -55,7 +55,7 @@ const MediaContentDescription: React.FC<MediaContentDescriptionProps> = ({
 const styles = StyleSheet.create({
   container: { justifyContent: 'center', minHeight: 10, paddingTop: spacing.xl, paddingBottom: spacing.sm },
   posterContainer: { paddingTop: 0, paddingBottom: 0 },
-  posterText: { alignSelf: 'stretch', textAlign: 'center' },
+  posterText: { alignSelf: 'stretch', textAlign: 'center', marginTop: spacing.xs },
   heading: { ...typography.headline, paddingHorizontal: spacing.mdLg },
   description: { ...typography.subhead, paddingHorizontal: spacing.mdLg, marginTop: spacing.sm },
   moreText: { ...typography.caption, marginTop: spacing.xs, paddingHorizontal: spacing.mdLg, textTransform: 'uppercase' },

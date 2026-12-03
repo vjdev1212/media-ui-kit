@@ -44,3 +44,5 @@ export type { MediaGridItem, MediaGridProps, MediaGridSource } from './MediaGrid
 export type { CarouselItem, CarouselSource, PosterCarouselProps } from './PosterCarousel';
 export type { Episode, SeasonEpisodeListProps } from './SeasonEpisodeList';
 export type { NativeFieldSelectProps } from './native-field-select.types';
+
+export { default as PosterCaption } from './poster-caption';

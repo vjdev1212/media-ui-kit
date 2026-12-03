@@ -7,10 +7,9 @@ import {
 } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import { ActivityIndicator, Text } from './Themed';
-import { LinearGradient } from 'expo-linear-gradient';
+import PosterEffects from './poster-effects';
 import { BlurView } from 'expo-blur';
-import MediaLogo from './MediaLogo';
-import PosterVignette from './PosterVignette';
+import PosterCaption from './poster-caption';
 import Animated, {
     cubicBezier,
     Extrapolation,
@@ -55,6 +54,7 @@ export interface PosterCarouselProps {
 }
 
 interface CarouselImageProps {
+    children: React.ReactNode;
     item: CarouselItem;
     active: boolean;
     carouselHeight: number;
@@ -64,11 +64,14 @@ interface CarouselImageProps {
 
 const CarouselImage = React.memo(({
     item,
+    children,
     active,
     carouselHeight,
     reducedMotion,
     scrollY,
 }: CarouselImageProps) => {
+    const imageUri = item.backdropUrl || item.posterUrl;
+    const [loadedUri, setLoadedUri] = useState<string>();
     const localScrollY = useSharedValue(0);
     const scrollOffset = scrollY ?? localScrollY;
     const imageScrollStyle = useAnimatedStyle(() => {
@@ -89,32 +92,33 @@ const CarouselImage = React.memo(({
     }, [carouselHeight, reducedMotion, scrollOffset]);
 
     return (
-        <Animated.View style={[StyleSheet.absoluteFill, imageScrollStyle]}>
-            <Animated.Image
-                key={`${item.id}`}
-                source={{ uri: item.backdropUrl || item.posterUrl }}
-                resizeMethod="resize"
-                style={[
-                    StyleSheet.absoluteFill,
-                    {
-                        opacity: active ? 1 : 0,
-                        transform: [{ scale: active || reducedMotion ? 1 : 1.04 }],
-                        transitionProperty: ['opacity', 'transform'],
-                        transitionDuration: reducedMotion ? '120ms' : '260ms',
-                        transitionTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
-                    },
-                ]}
-                resizeMode="cover"
-            />
-        </Animated.View>
+        <>
+            <Animated.View style={[StyleSheet.absoluteFill, imageScrollStyle]}>
+                <Animated.Image
+                    key={imageUri}
+                    source={{ uri: imageUri }}
+                    fadeDuration={0}
+                    onLoadStart={() => setLoadedUri(undefined)}
+                    onLoad={() => setLoadedUri(imageUri)}
+                    onError={() => setLoadedUri(undefined)}
+                    resizeMethod="resize"
+                    style={[
+                        StyleSheet.absoluteFill,
+                        {
+                            opacity: active ? 1 : 0,
+                            transform: [{ scale: active || reducedMotion ? 1 : 1.04 }],
+                            transitionProperty: ['opacity', 'transform'],
+                            transitionDuration: reducedMotion ? '120ms' : '260ms',
+                            transitionTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
+                        },
+                    ]}
+                    resizeMode="cover"
+                />
+            </Animated.View>
+            {loadedUri === imageUri && children}
+        </>
     );
 });
-
-const posterImageGradient = [
-    'transparent',
-    'rgba(0, 0, 0, 0.12)',
-    'rgba(0, 0, 0, 0.76)',
-] as const;
 
 export default function AppleTVCarousel({
     apiKey,
@@ -372,61 +376,48 @@ export default function AppleTVCarousel({
                                 carouselHeight={carouselHeight}
                                 reducedMotion={reducedMotion}
                                 scrollY={scrollY}
-                            />
-                        )}
-                        <LinearGradient
-                            colors={posterImageGradient}
-                            locations={[0, 0.58, 1]}
-                            start={{ x: 0, y: 0 }}
-                            end={{ x: 0, y: 1 }}
-                            style={styles.gradient}
-                        />
-                        <PosterVignette />
-                        <Animated.View
-                            style={[
-                                styles.contentContainer,
-                                {
-                                    paddingHorizontal: dims.contentPadding,
-                                    paddingBottom: dims.bottomPadding,
-                                    flexDirection: 'row',
-                                    width: '100%',
-                                    opacity: activeIndex === index ? 1 : 0,
-                                    transitionProperty: 'opacity',
-                                    transitionDuration: reducedMotion ? '120ms' : '180ms',
-                                    transitionTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
-                                },
-                            ]}
-                        >
-                            <View style={[styles.textContainer, { flex: 1 }]}>
-                                <View style={styles.logoContainer}>
-                                    <MediaLogo logo={item.logo ?? ''} title={item.title} />
-                                </View>
-                                {item.subtitle && (
-                                    <Text style={[styles.subtitle, { fontSize: dims.subtitleSize, color: '#FFFFFF', opacity: 0.82 }]} numberOfLines={2}>
-                                        {item.subtitle}
-                                    </Text>
-                                )}
-                                <View style={styles.metaContainer}>
-                                    <Text style={[styles.metaText, { fontSize: isLandscape ? 12 : 14, color: '#FFFFFF' }]} numberOfLines={1}>
-                                        ★ {item.rating}   {item.year}
-                                    </Text>
-                                    {data.length > 1 && (
-                                        <View pointerEvents="box-none" style={styles.paginationPosition}>
-                                            <BlurView intensity={50} tint="light" style={styles.paginationBlur}>
-                                                <View style={styles.paginationDots}>
-                                                    {data.map((_, dotIndex) => renderPaginationDot(dotIndex))}
+                            >
+                                <PosterEffects />
+                                <Animated.View
+                                    style={[
+                                        styles.contentContainer,
+                                        {
+                                            paddingHorizontal: dims.contentPadding,
+                                            paddingBottom: dims.bottomPadding,
+                                            flexDirection: 'row',
+                                            width: '100%',
+                                            opacity: activeIndex === index ? 1 : 0,
+                                            transitionProperty: 'opacity',
+                                            transitionDuration: reducedMotion ? '120ms' : '180ms',
+                                            transitionTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
+                                        },
+                                    ]}
+                                >
+                                    <View style={[styles.textContainer, { flex: 1 }]}>
+                                        <PosterCaption logo={item.logo} title={item.title} overview={item.subtitle} />
+                                        <View style={styles.metaContainer}>
+                                            <Text style={[styles.metaText, { fontSize: isLandscape ? 12 : 14, color: '#FFFFFF' }]} numberOfLines={1}>
+                                                ★ {item.rating}   {item.year}
+                                            </Text>
+                                            {data.length > 1 && (
+                                                <View pointerEvents="box-none" style={styles.paginationPosition}>
+                                                    <BlurView intensity={50} tint="light" style={styles.paginationBlur}>
+                                                        <View style={styles.paginationDots}>
+                                                            {data.map((_, dotIndex) => renderPaginationDot(dotIndex))}
+                                                        </View>
+                                                    </BlurView>
                                                 </View>
-                                            </BlurView>
+                                            )}
+                                            <View style={styles.typeIndicator}>
+                                                <Text style={[styles.typeText, { color: '#FFFFFF', fontSize: isLandscape ? 10 : 12 }]}>
+                                                    {item.type === 'movie' ? 'MOVIE' : 'SERIES'}
+                                                </Text>
+                                            </View>
                                         </View>
-                                    )}
-                                    <View style={styles.typeIndicator}>
-                                        <Text style={[styles.typeText, { color: '#FFFFFF', fontSize: isLandscape ? 10 : 12 }]}>
-                                            {item.type === 'movie' ? 'MOVIE' : 'SERIES'}
-                                        </Text>
                                     </View>
-                                </View>
-                            </View>
-                        </Animated.View>
+                                </Animated.View>
+                            </CarouselImage>
+                        )}
                     </View>
                 </Pressable>
             </View>
@@ -467,11 +458,8 @@ const styles = StyleSheet.create({
     container: { position: 'relative' },
     carouselTouchable: { flex: 1 },
     backdropImage: { flex: 1, justifyContent: 'flex-end', overflow: 'hidden' },
-    gradient: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
     contentContainer: { alignItems: 'flex-end', zIndex: 1 },
     textContainer: { justifyContent: 'flex-end' },
-    logoContainer: { marginBottom: spacing.sm },
-    subtitle: { paddingBottom: spacing.sm, lineHeight: 22, maxWidth: 600, textAlign: 'center', textShadowColor: 'rgba(0,0,0,0.6)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 },
     metaContainer: { position: 'relative', width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
     metaText: { fontWeight: '500' },
     typeIndicator: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.56)' },
