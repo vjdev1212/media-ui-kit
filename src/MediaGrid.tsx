@@ -700,6 +700,7 @@ const MediaGrid: React.FC<MediaGridProps> = ({
                 </View>
             ) : (
                 <FlatList<MediaGridItem>
+                    showsVerticalScrollIndicator={false}
                     data={items ?? data}
                     keyExtractor={(item) => String(item.tmdbid)}
                     renderItem={({ item }) => renderItem(item)}

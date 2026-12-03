@@ -54,6 +54,7 @@ export interface PosterListProps {
   sources?: PosterListSource[];
   minimumPopularity?: number;
   compact?: boolean;
+  showMetadata?: boolean;
   onItemPress: (tmdbId: number, type: 'movie' | 'series') => void;
   onAddToWatchlist?: (item: PosterItemData) => Promise<boolean>;
   onActionError?: (title: string, message: string) => void;
@@ -71,6 +72,7 @@ const PosterItem = React.memo(({
   posterWidth,
   posterHeight,
   cardHeight,
+  showMetadata,
   onItemPress,
   onAddToWatchlist,
   onActionError,
@@ -79,6 +81,7 @@ const PosterItem = React.memo(({
   posterWidth: number;
   posterHeight: number;
   cardHeight: number;
+  showMetadata: boolean;
   onItemPress: PosterListProps['onItemPress'];
   onAddToWatchlist?: PosterListProps['onAddToWatchlist'];
   onActionError?: PosterListProps['onActionError'];
@@ -154,8 +157,10 @@ const PosterItem = React.memo(({
           </View>
         )}
       </PosterArtwork>
-      <Text numberOfLines={1} style={[styles.posterTitle, { width: posterWidth, color: colors.text }]}>{item.name}</Text>
-      <Text style={[styles.posterYear, { color: colors.textMuted }]}>{year}</Text>
+      {showMetadata && <>
+        <Text numberOfLines={1} style={[styles.posterTitle, { width: posterWidth, color: colors.text }]}>{item.name}</Text>
+        <Text style={[styles.posterYear, { color: colors.textMuted }]}>{year}</Text>
+      </>}
     </>
   );
   const card = (
@@ -205,6 +210,7 @@ const PosterList = ({
   sources,
   minimumPopularity,
   compact = false,
+  showMetadata = true,
   onItemPress,
   onAddToWatchlist,
   onActionError,
@@ -238,7 +244,7 @@ const PosterList = ({
   }, [containerMargin, width, postersPerScreen]);
 
   const posterHeight = posterWidth * 1.5;
-  const posterCardHeight = posterHeight + 58;
+  const posterCardHeight = posterHeight + (showMetadata ? 58 : 0);
   const listContentStyle = useMemo(
     () => ({ height: posterCardHeight + 10 }),
     [posterCardHeight],
@@ -359,17 +365,18 @@ const PosterList = ({
       posterWidth={posterWidth}
       posterHeight={posterHeight}
       cardHeight={posterCardHeight}
+      showMetadata={showMetadata}
       onItemPress={onItemPress}
       onAddToWatchlist={onAddToWatchlist}
       onActionError={onActionError}
     />
-  ), [onActionError, onAddToWatchlist, onItemPress, posterCardHeight, posterHeight, posterWidth]);
+  ), [onActionError, onAddToWatchlist, onItemPress, posterCardHeight, posterHeight, posterWidth, showMetadata]);
 
   if (loading) {
     return (
       <RNView style={[styles.container, compact && styles.compactContainer]}>
         <RNView style={styles.header}>
-          <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>{title}</Text>
         </RNView>
         <RNScrollView
           horizontal
@@ -396,10 +403,9 @@ const PosterList = ({
   return (
     <RNView style={[styles.container, compact && styles.compactContainer]}>
       <RNView style={styles.header}>
-        <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
-        <NativeButton variant="text" onPress={handleSeeAllPress} style={styles.seeAllButton}>
-        <Text style={[styles.seeAllText, { color: colors.text, opacity: 0.82 }]}>See All</Text>
-        <Ionicons name="chevron-forward" size={16} color={colors.text} style={[styles.chevronIcon, { opacity: 0.82 }]} />
+        <NativeButton variant="text" onPress={handleSeeAllPress} style={styles.sectionTitleButton} accessibilityLabel={`See all ${title}`}>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.text, flexShrink: 1 }]}>{title}</Text>
+          <Ionicons name="chevron-forward" size={17} color={colors.text} style={[styles.chevronIcon, { opacity: 0.82 }]} />
         </NativeButton>
       </RNView>
       <FlatList
@@ -419,13 +425,12 @@ const PosterList = ({
 };
 
 const styles = StyleSheet.create({
-  container: { paddingTop: spacing.sm, marginBottom: spacing.lg, marginHorizontal: spacing.md },
+  container: { paddingTop: spacing.sm, marginBottom: spacing.md, marginHorizontal: spacing.md },
   compactContainer: { paddingTop: spacing.xs, marginBottom: spacing.xs, marginHorizontal: spacing.mdLg },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.md },
-  title: { ...typography.headline },
-  seeAllButton: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4, paddingHorizontal: 4 },
-  seeAllText: { fontSize: 15, fontWeight: '500', letterSpacing: -0.1 },
-  chevronIcon: { marginLeft: 2 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm + spacing.xs },
+  title: { ...typography.headline, fontSize: 17, lineHeight: 22, paddingLeft: spacing.xs },
+  sectionTitleButton: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4, paddingHorizontal: 0, maxWidth: '100%' },
+  chevronIcon: { marginLeft: spacing.xs },
   posterTitle: { height: 20, marginTop: spacing.sm, ...typography.caption, fontWeight: '600' },
   posterYear: { height: 18, marginTop: spacing.xs, ...typography.caption },
 });
