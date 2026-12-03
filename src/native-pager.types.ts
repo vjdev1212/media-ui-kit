@@ -5,6 +5,7 @@ export interface NativePagerProps<T> {
   data: readonly T[];
   activeIndex: number;
   onIndexChange: (index: number) => void;
+  onInteractionStart?: () => void;
   keyExtractor: (item: T, index: number) => string;
   renderPage: (item: T, index: number) => ReactNode;
   style?: StyleProp<ViewStyle>;

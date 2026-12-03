@@ -11,7 +11,6 @@ import PosterEffects from './poster-effects';
 import { BlurView } from 'expo-blur';
 import PosterCaption from './poster-caption';
 import Animated, {
-    cubicBezier,
     Extrapolation,
     interpolate,
     useAnimatedStyle,
@@ -56,7 +55,6 @@ export interface PosterCarouselProps {
 interface CarouselImageProps {
     children: React.ReactNode;
     item: CarouselItem;
-    active: boolean;
     carouselHeight: number;
     reducedMotion: boolean;
     scrollY?: SharedValue<number>;
@@ -65,7 +63,6 @@ interface CarouselImageProps {
 const CarouselImage = React.memo(({
     item,
     children,
-    active,
     carouselHeight,
     reducedMotion,
     scrollY,
@@ -102,16 +99,7 @@ const CarouselImage = React.memo(({
                     onLoad={() => setLoadedUri(imageUri)}
                     onError={() => setLoadedUri(undefined)}
                     resizeMethod="resize"
-                    style={[
-                        StyleSheet.absoluteFill,
-                        {
-                            opacity: active ? 1 : 0,
-                            transform: [{ scale: active || reducedMotion ? 1 : 1.04 }],
-                            transitionProperty: ['opacity', 'transform'],
-                            transitionDuration: reducedMotion ? '120ms' : '260ms',
-                            transitionTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
-                        },
-                    ]}
+                    style={StyleSheet.absoluteFill}
                     resizeMode="cover"
                 />
             </Animated.View>
@@ -140,7 +128,15 @@ export default function AppleTVCarousel({
     const { width, height } = useWindowDimensions();
     const isLandscape = width > height;
 
-    const autoPlayRef = useRef<any>(null);
+    const autoPlayRef = useRef<ReturnType<typeof setInterval> | null>(null);
+    const userInteractedRef = useRef(false);
+    const handleUserInteraction = useCallback(() => {
+        userInteractedRef.current = true;
+        if (autoPlayRef.current) {
+            clearInterval(autoPlayRef.current);
+            autoPlayRef.current = null;
+        }
+    }, []);
 
     const responsiveDims = useMemo(() => {
         return {
@@ -296,8 +292,9 @@ export default function AppleTVCarousel({
     }, [apiKey, posterLists]);
 
     useEffect(() => {
-        if (autoPlay && data.length > 1) {
+        if (autoPlay && !reducedMotion && !userInteractedRef.current && data.length > 1) {
             autoPlayRef.current = setInterval(() => {
+                if (userInteractedRef.current) return;
                 setActiveIndex((prevIndex) => {
                     return (prevIndex + 1) % data.length;
                 });
@@ -306,23 +303,23 @@ export default function AppleTVCarousel({
         return () => {
             if (autoPlayRef.current) { clearInterval(autoPlayRef.current); autoPlayRef.current = null; }
         };
-    }, [autoPlay, autoPlayInterval, data.length]);
+    }, [autoPlay, autoPlayInterval, data.length, reducedMotion]);
 
     const handleIndexChange = useCallback((index: number) => {
         if (index !== activeIndex && index >= 0 && index < data.length) setActiveIndex(index);
     }, [activeIndex, data.length]);
 
     const handleItemPress = useCallback((item: CarouselItem) => {
-        if (autoPlayRef.current) { clearInterval(autoPlayRef.current); autoPlayRef.current = null; }
+        handleUserInteraction();
         onItemPress?.(item);
-    }, [onItemPress]);
+    }, [onItemPress, handleUserInteraction]);
 
     const scrollToIndex = useCallback((index: number) => {
         if (index >= 0 && index < data.length) {
             setActiveIndex(index);
-            if (autoPlayRef.current) { clearInterval(autoPlayRef.current); autoPlayRef.current = null; }
+            handleUserInteraction();
         }
-    }, [data.length]);
+    }, [data.length, handleUserInteraction]);
 
     const renderPaginationDot = useCallback((index: number) => (
         <Pressable
@@ -349,6 +346,7 @@ export default function AppleTVCarousel({
                     accessibilityLabel={`Open ${item.title}`}
                     style={styles.carouselTouchable}
                     onTouchStart={(event) => {
+                        handleUserInteraction();
                         touchStartRef.current = {
                             pageX: event.nativeEvent.pageX,
                             pageY: event.nativeEvent.pageY,
@@ -372,7 +370,6 @@ export default function AppleTVCarousel({
                         {(Math.abs(activeIndex - index) <= 1 || Math.abs(activeIndex - index) >= data.length - 1) && (
                             <CarouselImage
                                 item={item}
-                                active={activeIndex === index}
                                 carouselHeight={carouselHeight}
                                 reducedMotion={reducedMotion}
                                 scrollY={scrollY}
@@ -386,10 +383,6 @@ export default function AppleTVCarousel({
                                             paddingBottom: dims.bottomPadding,
                                             flexDirection: 'row',
                                             width: '100%',
-                                            opacity: activeIndex === index ? 1 : 0,
-                                            transitionProperty: 'opacity',
-                                            transitionDuration: reducedMotion ? '120ms' : '180ms',
-                                            transitionTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
                                         },
                                     ]}
                                 >
@@ -422,7 +415,7 @@ export default function AppleTVCarousel({
                 </Pressable>
             </View>
         );
-    }, [activeIndex, data, handleItemPress, isLandscape, itemWidth, reducedMotion, renderPaginationDot, responsiveDims, topInset]);
+    }, [activeIndex, data, handleItemPress, isLandscape, itemWidth, reducedMotion, renderPaginationDot, responsiveDims, topInset, handleUserInteraction]);
 
     if (loading && !data.length) {
         return (
@@ -440,6 +433,7 @@ export default function AppleTVCarousel({
     return (
         <View
             onLayout={handleCarouselLayout}
+            onTouchStart={handleUserInteraction}
             style={[styles.container, carouselFrameStyle]}
         >
             <NativePager
@@ -448,6 +442,7 @@ export default function AppleTVCarousel({
                 keyExtractor={(item, index) => `${item.id}-${index}`}
                 activeIndex={activeIndex}
                 onIndexChange={handleIndexChange}
+                onInteractionStart={handleUserInteraction}
                 style={{ width: itemWidth, height: carouselHeight }}
             />
         </View>
