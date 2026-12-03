@@ -197,7 +197,7 @@ export default function AppleTVCarousel({
                                 const popularity = (item as Record<string, unknown>).popularity;
                                 return typeof popularity === 'number' && popularity >= minimumPopularity;
                             });
-                        return { type: source.type, results: filteredResults.slice(0, 5) };
+                        return { type: source.type, results: filteredResults.slice(0, 10) };
                     } catch (error) {
                         if (!controller.signal.aborted) {
                             console.error(`Error fetching ${source.type} carousel source:`, error);
