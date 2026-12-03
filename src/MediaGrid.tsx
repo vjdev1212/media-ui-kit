@@ -572,7 +572,7 @@ const MediaGrid: React.FC<MediaGridProps> = ({
                         </Text>
                     )}
                     {secondaryMetadata && (
-                        <Text style={compact ? styles.compactMediaMetadata : styles.mediaMetadata}>
+                        <Text style={[compact ? styles.compactMediaMetadata : styles.mediaMetadata, styles.mediaGenres]}>
                             {secondaryMetadata}
                         </Text>
                     )}
@@ -763,6 +763,10 @@ const styles = StyleSheet.create({
         ...typography.caption,
         fontSize: 12,
         lineHeight: 17,
+    },
+    mediaGenres: {
+        fontSize: 12,
+        lineHeight: 16,
     },
     divider: {
         height: StyleSheet.hairlineWidth,

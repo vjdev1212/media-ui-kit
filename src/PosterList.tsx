@@ -405,7 +405,7 @@ const PosterList = ({
       <RNView style={styles.header}>
         <NativeButton variant="text" onPress={handleSeeAllPress} style={styles.sectionTitleButton} accessibilityLabel={`See all ${title}`}>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text, flexShrink: 1 }]}>{title}</Text>
-          <Ionicons name="chevron-forward" size={17} color={colors.text} style={[styles.chevronIcon, { opacity: 0.82 }]} />
+          <Ionicons name="chevron-forward" size={19} color={colors.text} style={[styles.chevronIcon, { opacity: 0.82 }]} />
         </NativeButton>
       </RNView>
       <FlatList
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
   container: { paddingTop: spacing.sm, marginBottom: spacing.md, marginHorizontal: spacing.md },
   compactContainer: { paddingTop: spacing.xs, marginBottom: spacing.xs, marginHorizontal: spacing.mdLg },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm + spacing.xs },
-  title: { ...typography.headline, fontSize: 17, lineHeight: 22, paddingLeft: spacing.xs },
+  title: { ...typography.headline, fontSize: 18, lineHeight: 24, paddingLeft: spacing.xs },
   sectionTitleButton: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4, paddingHorizontal: 0, maxWidth: '100%' },
   chevronIcon: { marginLeft: spacing.xs },
   posterTitle: { height: 20, marginTop: spacing.sm, ...typography.caption, fontWeight: '600' },
